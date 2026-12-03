@@ -1,78 +1,143 @@
-# QA Bootcamp: Week 3 starter
 
-This is your starting point for Week 3. Create your own copy with **Use this template**, then clone your copy.
+# QA Bootcamp: Week 3
+
+A collection of Python fundamentals, SQL data-quality checks, API tests and database validation exercises completed during Week 3 of the Tana QA Bootcamp.
 
 ## What's in here
 
-| Folder | What it's for |
+| Folder | Purpose |
 |---|---|
-| `data/` | `shop.db`, a SQLite database for an online hardware shop (customers, products, orders, order_items). |
-| `sql/` | Your SQL queries go here. |
-| `python_basics/` | Your Python practice scripts go here. |
-| `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
-| `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+| `data/` | SQLite database for an online hardware shop |
+| `sql/` | SQL queries for data-quality validation |
+| `python_basics/` | Python practice scripts |
+| `src/` | Python modules being tested |
+| `tests/` | Automated pytest tests |
+| `experiments/` | API request exercises |
+| `screenshots/` | Evidence of test execution and results |
 
-## You need
+## Requirements
 
-Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --version`).
+- Python 3.9 or newer
+- pip
+- Git
 
-## Set up
+## Setup
 
-Create a virtual environment in the project folder:
+Create a virtual environment:
 
 ```bash
 python3 -m venv venv
 ```
 
-Activate it.
-
-Mac or Linux:
+Activate it on Linux or macOS:
 
 ```bash
 source venv/bin/activate
 ```
 
-Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-Install the packages:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Run the tests
+## Running the tests
+
+Run the complete test suite:
 
 ```bash
-pytest
+python -m pytest -v -s
 ```
 
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Run individual test files:
 
-```python
-from chatbot import ask, all_answers
-from agent import run_agent
+```bash
+python -m pytest tests/test_pytest_basics.py -v
+python -m pytest tests/test_profile_validator.py -v
+python -m pytest tests/test_api.py -v
+python -m pytest tests/test_cart.py -v -s
+python -m pytest tests/test_shop_data.py -v -s
 ```
 
-## Week 3: Data Quality and Python
+## Week 3 Exercises
 
-### SQL Data Quality Checks
+### 1. SQL Data Quality Checks
 
-Added `sql/data-quality.sql` with five checks for orphan orders, duplicate customer emails, invalid order quantities, negative product stock and orders without items. An additional stretch query checks for order total mismatches.
+Added `sql/data-quality.sql` with checks covering:
 
-### Python Fundamentals
+- Orders referencing customers that do not exist.
+- Duplicate customer email addresses.
+- Invalid order quantities.
+- Products with negative stock.
+- Orders without order items.
+- An additional check for order total mismatches.
 
-Added `python_basics/` with practice scripts covering dictionaries, functions and conditionals. These demonstrate Python syntax, safe dictionary access, reusable functions and conditional logic.
+### 2. Python Fundamentals
 
-### Profile Validator
+Added Python practice scripts in `python_basics/` covering:
 
-Added `src/profile_validator.py`, a Python implementation of the Week 2 TypeScript profile validator. It safely handles missing settings and notification preferences using dictionary `.get()` and fallback values.
+- Conditionals.
+- Dictionaries.
+- Functions.
+- Safe dictionary access and fallback values.
 
-Tested with three users, producing the expected results:
+### 3. Profile Validator
 
-- Brian: `True`
-- Alex: `False`
-- Jordan: `False`
+Added `src/profile_validator.py`, implementing notification preference validation.
+
+The implementation safely handles missing or empty settings using dictionary `.get()` and fallback values.
+
+### 4. Pytest Fundamentals
+
+Added automated tests covering basic assertions, parameterized tests and profile validator behaviour.
+
+The profile validator tests include notification settings that are enabled, missing, empty or set to `None`.
+
+### 5. API Testing with Requests
+
+Added `experiments/requests_get.py` to practise making GET requests using Python Requests.
+
+Added `tests/test_api.py` to validate:
+
+- The products endpoint returns HTTP 200.
+- The API returns a positive product total.
+- The first product contains a name and price.
+
+Requests use a 10-second timeout.
+
+### 6. Cart API Testing and Fixtures
+
+Added `tests/conftest.py` with a reusable cart fixture.
+
+The fixture creates a cart before each test and deletes it afterwards using pytest teardown.
+
+Added `tests/test_cart.py` to verify:
+
+- Successful product addition to a cart.
+- Cart contents and product quantity.
+- Missing quantity validation returns HTTP 422.
+- Automatic cleanup after successful and failing tests.
+
+The cleanup behaviour was verified by deliberately causing a test failure and independently confirming that the deleted cart returned HTTP 404.
+
+### 7. Database Data Quality Testing
+
+Added a read-only SQLite database fixture in `tests/conftest.py`.
+
+Added `tests/test_shop_data.py` to automate two SQL data-quality rules:
+
+- Every order must belong to an existing customer.
+- No two customers should share an email address.
+
+The current sample database contains existing violations:
+
+- 3 orphan orders.
+- 2 duplicate customer email groups.
+
+These two tests are expected to fail because they successfully identify existing data-quality problems. The database is opened in read-only mode.
+
+## Test Evidence
+
+Screenshots documenting the exercises and test results are stored in `screenshots/`.
+
+They include Python and pytest execution, API responses, cart cleanup verification and database data-quality test results.
