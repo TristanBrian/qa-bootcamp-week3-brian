@@ -34,7 +34,7 @@ source venv/bin/activate
 
 Windows:
 
-```
+```bash
 venv\Scripts\activate
 ```
 
@@ -56,3 +56,23 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+
+## Week 3: Data Quality and Python
+
+### SQL Data Quality Checks
+
+Added `sql/data-quality.sql` with five checks for orphan orders, duplicate customer emails, invalid order quantities, negative product stock and orders without items. An additional stretch query checks for order total mismatches.
+
+### Python Fundamentals
+
+Added `python_basics/` with practice scripts covering dictionaries, functions and conditionals. These demonstrate Python syntax, safe dictionary access, reusable functions and conditional logic.
+
+### Profile Validator
+
+Added `src/profile_validator.py`, a Python implementation of the Week 2 TypeScript profile validator. It safely handles missing settings and notification preferences using dictionary `.get()` and fallback values.
+
+Tested with three users, producing the expected results:
+
+- Brian: `True`
+- Alex: `False`
+- Jordan: `False`
