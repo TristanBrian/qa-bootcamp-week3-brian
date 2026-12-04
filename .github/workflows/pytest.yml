@@ -13,7 +13,7 @@ on:
 
 jobs:
   test:
-    name: Run Capstone Tests
+    name: Run Independent QA Capstone Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -32,6 +32,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run capstone tests
+      - name: Run API and database capstone tests
         run: |
-          pytest -v
+          pytest -v tests/test_capstone_api.py tests/test_capstone_db.py

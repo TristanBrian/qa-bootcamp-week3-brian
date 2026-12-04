@@ -3,7 +3,6 @@ platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.6.0 -- /home/tristan/min
 cachedir: .pytest_cache
 rootdir: /home/tristan/Documents/TANA/WK3/qa-bootcamp-week3-brian
 configfile: pytest.ini
-testpaths: tests
 plugins: anyio-4.12.1
 collecting ... collected 13 items
 
@@ -21,4 +20,4 @@ tests/test_capstone_db.py::test_no_negative_values[order_items.quantity] XFAIL [
 tests/test_capstone_db.py::test_no_negative_values[order_items.unit_price] PASSED [ 92%]
 tests/test_capstone_db.py::test_no_negative_values[orders.total] PASSED  [100%]
 
-======================== 8 passed, 5 xfailed in 19.82s =========================
+======================== 8 passed, 5 xfailed in 23.17s =========================
