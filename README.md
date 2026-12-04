@@ -1,7 +1,6 @@
-
 # QA Bootcamp: Week 3
 
-A collection of Python fundamentals, SQL data-quality checks, API tests and database validation exercises completed during Week 3 of the Tana QA Bootcamp.
+A collection of Python fundamentals, SQL data-quality checks, API tests, database validation exercises and AI testing experiments completed during Week 3 of the Tana QA Bootcamp.
 
 ## What's in here
 
@@ -10,9 +9,9 @@ A collection of Python fundamentals, SQL data-quality checks, API tests and data
 | `data/` | SQLite database for an online hardware shop |
 | `sql/` | SQL queries for data-quality validation |
 | `python_basics/` | Python practice scripts |
-| `src/` | Python modules being tested |
-| `tests/` | Automated pytest tests |
-| `experiments/` | API request exercises |
+| `src/` | Python modules, chatbot and mock support agent |
+| `tests/` | Automated pytest regression tests |
+| `experiments/` | API request exercises and chatbot testing experiments |
 | `screenshots/` | Evidence of test execution and results |
 
 ## Requirements
@@ -41,23 +40,29 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-## Running the tests
+## Running Tests and Experiments
 
-Run the complete test suite:
+The project separates automated regression tests from exploratory testing experiments.
 
-```bash
-python -m pytest -v -s
-```
-
-Run individual test files:
+Run the regression tests in `tests/`:
 
 ```bash
-python -m pytest tests/test_pytest_basics.py -v
-python -m pytest tests/test_profile_validator.py -v
-python -m pytest tests/test_api.py -v
-python -m pytest tests/test_cart.py -v -s
-python -m pytest tests/test_shop_data.py -v -s
+pytest
 ```
+
+Run the experiments in `experiments/`:
+
+```bash
+pytest experiments/
+```
+
+Use verbose output when you need to inspect individual test results:
+
+```bash
+pytest -v -s
+```
+
+Some tests are expected to fail because they identify existing data-quality violations or deliberate mock-agent behavioural problems. These failures are documented in the relevant sections below.
 
 ## Week 3 Exercises
 
@@ -136,8 +141,36 @@ The current sample database contains existing violations:
 
 These two tests are expected to fail because they successfully identify existing data-quality problems. The database is opened in read-only mode.
 
+### 8. Chatbot Testing Experiments
+
+Added `experiments/test_chatbot_rules.py` to evaluate chatbot responses against the store's returns policy.
+
+The experiments cover:
+
+- Rule-based response validation.
+- Similarity-based comparison against reference answers.
+- Classification of correct and incorrect responses.
+- Pass-at-k testing to evaluate response consistency across multiple runs.
+
+The experiments help identify policy violations, missing information and unsupported claims in chatbot responses.
+
+### 9. Mock Support Agent Testing
+
+Added `tests/test_agent.py` with parametrized tests for the mock customer support agent.
+
+The tests evaluate:
+
+- Correct tool selection and prevention of forbidden tool calls.
+- Exact tool arguments, including order IDs and refund amounts.
+- Final order statuses and unintended state changes.
+- Compliance with the maximum accepted number of tool calls.
+
+Some agent tests are intentionally expected to fail because they expose behavioural problems in the mock agent, including inappropriate refunds, unauthorised cancellations, incorrect argument data types and unnecessary tool calls.
+
+These failures demonstrate why AI agent testing must validate execution traces and resulting system state rather than relying only on final responses.
+
 ## Test Evidence
 
 Screenshots documenting the exercises and test results are stored in `screenshots/`.
 
-They include Python and pytest execution, API responses, cart cleanup verification and database data-quality test results.
+They include Python and pytest execution, API responses, cart cleanup verification, database data-quality results, chatbot experiments and mock support agent testing.
