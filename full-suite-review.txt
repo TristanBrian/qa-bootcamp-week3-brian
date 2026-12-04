@@ -1,0 +1,50 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.6.0 -- /home/tristan/miniconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /home/tristan/Documents/TANA/WK3/qa-bootcamp-week3-brian
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.12.1
+collecting ... collected 31 items
+
+tests/test_api.py::test_products_returns_200_and_positive_total PASSED   [  3%]
+tests/test_api.py::test_first_product_has_name_and_price PASSED          [  6%]
+tests/test_capstone_api.py::test_invalid_body_rejected[missing-product_id] XFAIL [  9%]
+tests/test_capstone_api.py::test_invalid_body_rejected[missing-quantity] XFAIL [ 12%]
+tests/test_capstone_api.py::test_invalid_body_rejected[quantity-wrong-type] XFAIL [ 16%]
+tests/test_capstone_api.py::test_invalid_body_rejected[valid-body] PASSED [ 19%]
+tests/test_capstone_api.py::test_delete_removes_cart PASSED              [ 22%]
+tests/test_capstone_db.py::test_references_resolve[order_items.product_id] PASSED [ 25%]
+tests/test_capstone_db.py::test_references_resolve[order_items.order_id] PASSED [ 29%]
+tests/test_capstone_db.py::test_references_resolve[orders.customer_id] XFAIL [ 32%]
+tests/test_capstone_db.py::test_no_negative_values[products.price] PASSED [ 35%]
+tests/test_capstone_db.py::test_no_negative_values[products.stock] PASSED [ 38%]
+tests/test_capstone_db.py::test_no_negative_values[order_items.quantity] XFAIL [ 41%]
+tests/test_capstone_db.py::test_no_negative_values[order_items.unit_price] PASSED [ 45%]
+tests/test_capstone_db.py::test_no_negative_values[orders.total] PASSED  [ 48%]
+tests/test_cart.py::test_adding_product_to_cart_works PASSED             [ 51%]
+tests/test_cart.py::test_missing_quantity_is_rejected PASSED             [ 54%]
+tests/test_profile_validator.py::test_is_notified[user0-True] PASSED     [ 58%]
+tests/test_profile_validator.py::test_is_notified[user1-False] PASSED    [ 61%]
+tests/test_profile_validator.py::test_is_notified[user2-False] PASSED    [ 64%]
+tests/test_profile_validator.py::test_is_notified[user3-False] PASSED    [ 67%]
+tests/test_pytest_basics.py::test_addition PASSED                        [ 70%]
+tests/test_pytest_basics.py::test_greeting PASSED                        [ 74%]
+tests/test_pytest_basics.py::test_user_details PASSED                    [ 77%]
+tests/test_pytest_basics.py::test_square[2-4] PASSED                     [ 80%]
+tests/test_pytest_basics.py::test_square[3-9] PASSED                     [ 83%]
+tests/test_pytest_basics.py::test_square[4-16] PASSED                    [ 87%]
+tests/test_pytest_basics.py::test_square[5-25] PASSED                    [ 90%]
+tests/test_setup.py::test_environment_is_ready_python_3_9_or_newer PASSED [ 93%]
+tests/test_shop_data.py::test_every_order_has_a_customer XFAIL (DEFE...) [ 96%]
+tests/test_shop_data.py::test_no_duplicate_customer_emails XFAIL (DE...) [100%]
+
+=========================== short test summary info ============================
+XFAIL tests/test_capstone_api.py::test_invalid_body_rejected[missing-product_id] - DEFECT-F3: missing product_id returns 302 redirect instead of documented 422. See failure table F3.
+XFAIL tests/test_capstone_api.py::test_invalid_body_rejected[missing-quantity] - DEFECT-F3: missing quantity returns 302 redirect instead of documented 422. See failure table F3.
+XFAIL tests/test_capstone_api.py::test_invalid_body_rejected[quantity-wrong-type] - DEFECT-F4: quantity as string is accepted with 200 and item added to cart. Spec defines quantity as integer. See failure table F4.
+XFAIL tests/test_capstone_db.py::test_references_resolve[orders.customer_id] - DEFECT-F1: orders 1/24/48 reference customer_id 9003/9002/9001; customers contains ids 1-30 only. No FOREIGN KEY declared. See failure table F1.
+XFAIL tests/test_capstone_db.py::test_no_negative_values[order_items.quantity] - DEFECT-F2: item 110 (quantity -2, order 46 pending) and item 130 (quantity -1, order 52 cancelled). No CHECK constraint. See failure table F2.
+XFAIL tests/test_shop_data.py::test_every_order_has_a_customer - DEFECT-F1: Orders 1, 24 and 48 reference customer IDs 9003, 9002 and 9001, which do not exist in customers. Verified using a LEFT JOIN against the database.
+XFAIL tests/test_shop_data.py::test_no_duplicate_customer_emails - DEFECT-F5: Duplicate customer emails found for IDs 10 and 29, and IDs 6 and 22. The README identifies unique customer emails as a data-integrity rule.
+======================== 24 passed, 7 xfailed in 32.96s ========================
