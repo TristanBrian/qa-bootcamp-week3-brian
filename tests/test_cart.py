@@ -1,3 +1,4 @@
+
 import requests
 
 
@@ -32,7 +33,6 @@ def test_adding_product_to_cart_works(cart):
 
     print("Cart ID for cleanup verification:", cart)
 
-    # Intentionally incorrect: actual API response is 200
     assert add_response.status_code == 200
 
     cart_response = requests.get(
@@ -40,7 +40,7 @@ def test_adding_product_to_cart_works(cart):
         timeout=10
     )
 
-    assert add_response.status_code == 200
+    assert cart_response.status_code == 200
 
     cart_items = cart_response.json()["cart_items"]
 
@@ -70,5 +70,7 @@ def test_missing_quantity_is_rejected(cart):
 
     assert response.status_code == 422
 
-    error_message = response.json()["message"].lower()
-    assert "quantity" in error_message
+    errors = response.json()["errors"]
+
+    assert "quantity" in errors
+    assert "The quantity field is required." in errors["quantity"]
