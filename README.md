@@ -1,16 +1,17 @@
 # QA Bootcamp: Week 3
 
-A collection of Python fundamentals, SQL data-quality checks, API tests, database validation exercises and AI testing experiments completed during Week 3 of the Tana QA Bootcamp.
+A collection of Python fundamentals, SQL data-quality checks, API testing, database validation exercises and AI testing experiments completed during Week 3 of the Tana QA Bootcamp.
 
 ## What's in here
 
-| Folder | Purpose |
+| Folder/File | Purpose |
 |---|---|
 | `data/` | SQLite database for an online hardware shop |
 | `sql/` | SQL queries for data-quality validation |
 | `python_basics/` | Python practice scripts |
 | `src/` | Python modules, chatbot and mock support agent |
-| `tests/` | Automated pytest regression tests |
+| `tests/` | Current automated capstone tests |
+| `exercises_prior_week/` | Automated tests from earlier bootcamp exercises |
 | `experiments/` | API request exercises and chatbot testing experiments |
 | `screenshots/` | Evidence of test execution and results |
 
@@ -42,27 +43,31 @@ pip install -r requirements.txt
 
 ## Running Tests and Experiments
 
-The project separates automated regression tests from exploratory testing experiments.
-
-Run the regression tests in `tests/`:
+Run the current capstone test suite:
 
 ```bash
 pytest
 ```
 
-Run the experiments in `experiments/`:
+Run the chatbot experiments:
 
 ```bash
 pytest experiments/
 ```
 
-Use verbose output when you need to inspect individual test results:
+Use verbose output:
 
 ```bash
 pytest -v -s
 ```
 
-Some tests are expected to fail because they identify existing data-quality violations or deliberate mock-agent behavioural problems. These failures are documented in the relevant sections below.
+Capture test output:
+
+```bash
+pytest -v 2>&1 | tee test-run-output.txt
+```
+
+Some tests use strict expected failures (`xfail(strict=True)`) to document known defects. If an expected defect is fixed and the test unexpectedly passes, pytest reports XPASS and fails the suite.
 
 ## Week 3 Exercises
 
@@ -75,7 +80,7 @@ Added `sql/data-quality.sql` with checks covering:
 - Invalid order quantities.
 - Products with negative stock.
 - Orders without order items.
-- An additional check for order total mismatches.
+- Order total mismatches.
 
 ### 2. Python Fundamentals
 
@@ -94,52 +99,42 @@ The implementation safely handles missing or empty settings using dictionary `.g
 
 ### 4. Pytest Fundamentals
 
-Added automated tests covering basic assertions, parameterized tests and profile validator behaviour.
+Earlier exercises covered basic assertions, parameterized tests and profile validator behaviour.
 
-The profile validator tests include notification settings that are enabled, missing, empty or set to `None`.
+These tests are preserved in `exercises_prior_week/`.
 
 ### 5. API Testing with Requests
 
-Added `experiments/requests_get.py` to practise making GET requests using Python Requests.
+Earlier exercises covered:
 
-Added `tests/test_api.py` to validate:
+- Products endpoint HTTP status validation.
+- Product response structure.
+- Product names and prices.
+- Request timeouts.
 
-- The products endpoint returns HTTP 200.
-- The API returns a positive product total.
-- The first product contains a name and price.
-
-Requests use a 10-second timeout.
+The original exercise tests are preserved in `exercises_prior_week/`.
 
 ### 6. Cart API Testing and Fixtures
 
-Added `tests/conftest.py` with a reusable cart fixture.
+Earlier cart exercises used a reusable fixture to create and delete carts.
 
-The fixture creates a cart before each test and deletes it afterwards using pytest teardown.
+They covered:
 
-Added `tests/test_cart.py` to verify:
-
-- Successful product addition to a cart.
+- Successful product addition.
 - Cart contents and product quantity.
-- Missing quantity validation returns HTTP 422.
-- Automatic cleanup after successful and failing tests.
+- Missing quantity validation.
+- Cleanup after successful and failing tests.
 
-The cleanup behaviour was verified by deliberately causing a test failure and independently confirming that the deleted cart returned HTTP 404.
+The original exercise tests are preserved in `exercises_prior_week/`.
 
 ### 7. Database Data Quality Testing
 
-Added a read-only SQLite database fixture in `tests/conftest.py`.
+Earlier exercises used a read-only SQLite fixture to validate:
 
-Added `tests/test_shop_data.py` to automate two SQL data-quality rules:
+- Orders belonging to existing customers.
+- Unique customer email addresses.
 
-- Every order must belong to an existing customer.
-- No two customers should share an email address.
-
-The current sample database contains existing violations:
-
-- 3 orphan orders.
-- 2 duplicate customer email groups.
-
-These two tests are expected to fail because they successfully identify existing data-quality problems. The database is opened in read-only mode.
+The sample database contained existing data-quality violations, including orphan orders and duplicate email groups.
 
 ### 8. Chatbot Testing Experiments
 
@@ -150,27 +145,80 @@ The experiments cover:
 - Rule-based response validation.
 - Similarity-based comparison against reference answers.
 - Classification of correct and incorrect responses.
-- Pass-at-k testing to evaluate response consistency across multiple runs.
-
-The experiments help identify policy violations, missing information and unsupported claims in chatbot responses.
+- Pass-at-k testing to evaluate response consistency.
 
 ### 9. Mock Support Agent Testing
 
-Added `tests/test_agent.py` with parametrized tests for the mock customer support agent.
+Earlier exercises added parametrized tests for the mock support agent.
 
-The tests evaluate:
+They evaluated tool selection, arguments, order status changes and maximum execution steps. The original tests are preserved in `exercises_prior_week/`.
 
-- Correct tool selection and prevention of forbidden tool calls.
-- Exact tool arguments, including order IDs and refund amounts.
-- Final order statuses and unintended state changes.
-- Compliance with the maximum accepted number of tool calls.
+## Week 3 Independent QA Capstone
 
-Some agent tests are intentionally expected to fail because they expose behavioural problems in the mock agent, including inappropriate refunds, unauthorised cancellations, incorrect argument data types and unnecessary tool calls.
+The capstone focuses on two testing areas:
 
-These failures demonstrate why AI agent testing must validate execution traces and resulting system state rather than relying only on final responses.
+1. Toolshop API.
+2. Shop database.
+
+The AI features were excluded from the capstone to prioritise deterministic tests with clearly defined expected results.
+
+### A. Toolshop API
+
+Added `tests/test_capstone_api.py`.
+
+The tests use the API specification as their expected-result source.
+
+Coverage includes:
+
+- Invalid cart request bodies and schema validation.
+- Valid cart request control.
+- Cart deletion and subsequent resource retrieval.
+- Independent test data creation and cleanup.
+
+Known API defects:
+
+- **F3:** Missing required fields return HTTP 302 with an HTML redirect instead of the documented HTTP 422.
+- **F4:** A string value for `quantity` is accepted and coerced instead of being rejected as an invalid type.
+
+These known defects are marked as strict expected failures.
+
+### B. Shop Database
+
+Added `tests/test_capstone_db.py`.
+
+The database is accessed in read-only mode. No database contents are modified.
+
+Coverage includes:
+
+- Referential integrity across order items, products, orders and customers.
+- Negative values across prices, stock, quantities and order totals.
+
+Known database defects:
+
+- **F1:** Three orders reference customer IDs that do not exist.
+- **F2:** Two order items contain negative quantities.
+
+These known defects are marked as strict expected failures.
+
+### Capstone Test Results
+
+The recorded test run produced:
+
+| Result | Count |
+|---|---:|
+| Passed | 8 |
+| Expected failures | 5 |
+| Unexpected failures | 0 |
+| Total | 13 |
+
+The five expected failures represent four documented defect categories. The missing-field API cases account for two of the five expected failures.
+
+Test output is saved in `test-run-output.txt`.
 
 ## Test Evidence
 
-Screenshots documenting the exercises and test results are stored in `screenshots/`.
+Screenshots and test execution evidence are stored in `screenshots/`.
 
-They include Python and pytest execution, API responses, cart cleanup verification, database data-quality results, chatbot experiments and mock support agent testing.
+The capstone test output is also retained in `test-run-output.txt`.
+
+CI execution evidence and the pull request link are provided on the capstone deliverables page.

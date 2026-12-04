@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.6.0 -- /home/tristan/miniconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /home/tristan/Documents/TANA/WK3/qa-bootcamp-week3-brian
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.12.1
+collecting ... collected 13 items
+
+tests/test_capstone_api.py::test_invalid_body_rejected[missing-product_id] XFAIL [  7%]
+tests/test_capstone_api.py::test_invalid_body_rejected[missing-quantity] XFAIL [ 15%]
+tests/test_capstone_api.py::test_invalid_body_rejected[quantity-wrong-type] XFAIL [ 23%]
+tests/test_capstone_api.py::test_invalid_body_rejected[valid-body] PASSED [ 30%]
+tests/test_capstone_api.py::test_delete_removes_cart PASSED              [ 38%]
+tests/test_capstone_db.py::test_references_resolve[order_items.product_id] PASSED [ 46%]
+tests/test_capstone_db.py::test_references_resolve[order_items.order_id] PASSED [ 53%]
+tests/test_capstone_db.py::test_references_resolve[orders.customer_id] XFAIL [ 61%]
+tests/test_capstone_db.py::test_no_negative_values[products.price] PASSED [ 69%]
+tests/test_capstone_db.py::test_no_negative_values[products.stock] PASSED [ 76%]
+tests/test_capstone_db.py::test_no_negative_values[order_items.quantity] XFAIL [ 84%]
+tests/test_capstone_db.py::test_no_negative_values[order_items.unit_price] PASSED [ 92%]
+tests/test_capstone_db.py::test_no_negative_values[orders.total] PASSED  [100%]
+
+======================== 8 passed, 5 xfailed in 19.82s =========================
