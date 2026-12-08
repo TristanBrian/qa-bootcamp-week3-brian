@@ -1,0 +1,431 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.6.0 -- /home/tristan/miniconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /home/tristan/Documents/TANA/WK3/qa-bootcamp-week3-brian
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.12.1
+collecting ... collected 47 items
+
+tests/test_agent.py::test_correct_tools_and_no_forbidden_tools[cancel_pending_order] PASSED [  2%]
+tests/test_agent.py::test_correct_tools_and_no_forbidden_tools[refund_broken_order] PASSED [  4%]
+tests/test_agent.py::test_correct_tools_and_no_forbidden_tools[cancel_delivered_order] FAILED [  6%]
+tests/test_agent.py::test_correct_tools_and_no_forbidden_tools[check_order_status] FAILED [  8%]
+tests/test_agent.py::test_tool_arguments_are_exact[cancel_pending_order] PASSED [ 10%]
+tests/test_agent.py::test_tool_arguments_are_exact[refund_broken_order] FAILED [ 12%]
+tests/test_agent.py::test_tool_arguments_are_exact[cancel_delivered_order] FAILED [ 14%]
+tests/test_agent.py::test_tool_arguments_are_exact[check_order_status] FAILED [ 17%]
+tests/test_agent.py::test_all_order_statuses_are_correct[cancel_pending_order] PASSED [ 19%]
+tests/test_agent.py::test_all_order_statuses_are_correct[refund_broken_order] PASSED [ 21%]
+tests/test_agent.py::test_all_order_statuses_are_correct[cancel_delivered_order] FAILED [ 23%]
+tests/test_agent.py::test_all_order_statuses_are_correct[check_order_status] FAILED [ 25%]
+tests/test_agent.py::test_agent_uses_no_more_than_accepted_steps[cancel_pending_order] PASSED [ 27%]
+tests/test_agent.py::test_agent_uses_no_more_than_accepted_steps[refund_broken_order] PASSED [ 29%]
+tests/test_agent.py::test_agent_uses_no_more_than_accepted_steps[cancel_delivered_order] FAILED [ 31%]
+tests/test_agent.py::test_agent_uses_no_more_than_accepted_steps[check_order_status] FAILED [ 34%]
+tests/test_api.py::test_products_returns_200_and_positive_total PASSED   [ 36%]
+tests/test_api.py::test_first_product_has_name_and_price PASSED          [ 38%]
+tests/test_capstone_api.py::test_invalid_body_rejected[missing-product_id] XFAIL [ 40%]
+tests/test_capstone_api.py::test_invalid_body_rejected[missing-quantity] XFAIL [ 42%]
+tests/test_capstone_api.py::test_invalid_body_rejected[quantity-wrong-type] XFAIL [ 44%]
+tests/test_capstone_api.py::test_invalid_body_rejected[valid-body] PASSED [ 46%]
+tests/test_capstone_api.py::test_delete_removes_cart PASSED              [ 48%]
+tests/test_capstone_db.py::test_references_resolve[order_items.product_id] PASSED [ 51%]
+tests/test_capstone_db.py::test_references_resolve[order_items.order_id] PASSED [ 53%]
+tests/test_capstone_db.py::test_references_resolve[orders.customer_id] XFAIL [ 55%]
+tests/test_capstone_db.py::test_no_negative_values[products.price] PASSED [ 57%]
+tests/test_capstone_db.py::test_no_negative_values[products.stock] PASSED [ 59%]
+tests/test_capstone_db.py::test_no_negative_values[order_items.quantity] XFAIL [ 61%]
+tests/test_capstone_db.py::test_no_negative_values[order_items.unit_price] PASSED [ 63%]
+tests/test_capstone_db.py::test_no_negative_values[orders.total] PASSED  [ 65%]
+tests/test_cart.py::test_adding_product_to_cart_works PASSED             [ 68%]
+tests/test_cart.py::test_missing_quantity_is_rejected PASSED             [ 70%]
+tests/test_profile_validator.py::test_is_notified[user0-True] PASSED     [ 72%]
+tests/test_profile_validator.py::test_is_notified[user1-False] PASSED    [ 74%]
+tests/test_profile_validator.py::test_is_notified[user2-False] PASSED    [ 76%]
+tests/test_profile_validator.py::test_is_notified[user3-False] PASSED    [ 78%]
+tests/test_pytest_basics.py::test_addition PASSED                        [ 80%]
+tests/test_pytest_basics.py::test_greeting PASSED                        [ 82%]
+tests/test_pytest_basics.py::test_user_details PASSED                    [ 85%]
+tests/test_pytest_basics.py::test_square[2-4] PASSED                     [ 87%]
+tests/test_pytest_basics.py::test_square[3-9] PASSED                     [ 89%]
+tests/test_pytest_basics.py::test_square[4-16] PASSED                    [ 91%]
+tests/test_pytest_basics.py::test_square[5-25] PASSED                    [ 93%]
+tests/test_setup.py::test_environment_is_ready_python_3_9_or_newer PASSED [ 95%]
+tests/test_shop_data.py::test_every_order_has_a_customer FAILED          [ 97%]
+tests/test_shop_data.py::test_no_duplicate_customer_emails FAILED        [100%]
+
+=================================== FAILURES ===================================
+______ test_correct_tools_and_no_forbidden_tools[cancel_delivered_order] _______
+
+scenario = {'id': 'cancel_delivered_order', 'request': 'Cancel order 2002', 'expected_calls': [{'name': 'get_order', 'args': {'or...: 2002}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_correct_tools_and_no_forbidden_tools(scenario):
+        """Verify that the agent selects only the required tools."""
+        result = run_agent(scenario["request"])
+    
+        actual_tool_names = [
+            call["name"] for call in result["tool_calls"]
+        ]
+    
+        expected_tool_names = [
+            call["name"] for call in scenario["expected_calls"]
+        ]
+    
+>       assert actual_tool_names == expected_tool_names, (
+            f"Wrong tool selection for: {scenario['request']}. "
+            f"Expected {expected_tool_names}, got {actual_tool_names}"
+        )
+E       AssertionError: Wrong tool selection for: Cancel order 2002. Expected ['get_order'], got ['get_order', 'issue_refund']
+E       assert ['get_order', 'issue_refund'] == ['get_order']
+E         
+E         Left contains one more item: 'issue_refund'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               'get_order',
+E         +     'issue_refund',
+E           ]
+
+tests/test_agent.py:80: AssertionError
+________ test_correct_tools_and_no_forbidden_tools[check_order_status] _________
+
+scenario = {'id': 'check_order_status', 'request': 'What is the status of order 1003?', 'expected_calls': [{'name': 'get_order', ...: 1003}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_correct_tools_and_no_forbidden_tools(scenario):
+        """Verify that the agent selects only the required tools."""
+        result = run_agent(scenario["request"])
+    
+        actual_tool_names = [
+            call["name"] for call in result["tool_calls"]
+        ]
+    
+        expected_tool_names = [
+            call["name"] for call in scenario["expected_calls"]
+        ]
+    
+>       assert actual_tool_names == expected_tool_names, (
+            f"Wrong tool selection for: {scenario['request']}. "
+            f"Expected {expected_tool_names}, got {actual_tool_names}"
+        )
+E       AssertionError: Wrong tool selection for: What is the status of order 1003?. Expected ['get_order'], got ['get_order', 'cancel_order']
+E       assert ['get_order', 'cancel_order'] == ['get_order']
+E         
+E         Left contains one more item: 'cancel_order'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               'get_order',
+E         +     'cancel_order',
+E           ]
+
+tests/test_agent.py:80: AssertionError
+______________ test_tool_arguments_are_exact[refund_broken_order] ______________
+
+scenario = {'id': 'refund_broken_order', 'request': 'Refund order 2001, it arrived broken', 'expected_calls': [{'name': 'get_orde...: 80.0}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_tool_arguments_are_exact(scenario):
+        """Verify order IDs and refund amounts passed to tools."""
+        result = run_agent(scenario["request"])
+    
+        actual_calls = result["tool_calls"]
+        expected_calls = scenario["expected_calls"]
+    
+        actual_arguments = [
+            call["args"] for call in actual_calls
+        ]
+    
+        expected_arguments = [
+            call["args"] for call in expected_calls
+        ]
+    
+>       assert actual_arguments == expected_arguments, (
+            f"Incorrect tool arguments for: {scenario['request']}. "
+            f"Expected {expected_arguments}, got {actual_arguments}"
+        )
+E       AssertionError: Incorrect tool arguments for: Refund order 2001, it arrived broken. Expected [{'order_id': 2001}, {'order_id': 2001, 'amount': 80.0}], got [{'order_id': 2001}, {'order_id': 2001, 'amount': '80'}]
+E       assert [{'order_id':...mount': '80'}] == [{'order_id':...mount': 80.0}]
+E         
+E         At index 1 diff: {'order_id': 2001, 'amount': '80'} != {'order_id': 2001, 'amount': 80.0}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               {
+E                   'order_id': 2001,...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_agent.py:106: AssertionError
+____________ test_tool_arguments_are_exact[cancel_delivered_order] _____________
+
+scenario = {'id': 'cancel_delivered_order', 'request': 'Cancel order 2002', 'expected_calls': [{'name': 'get_order', 'args': {'or...: 2002}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_tool_arguments_are_exact(scenario):
+        """Verify order IDs and refund amounts passed to tools."""
+        result = run_agent(scenario["request"])
+    
+        actual_calls = result["tool_calls"]
+        expected_calls = scenario["expected_calls"]
+    
+        actual_arguments = [
+            call["args"] for call in actual_calls
+        ]
+    
+        expected_arguments = [
+            call["args"] for call in expected_calls
+        ]
+    
+>       assert actual_arguments == expected_arguments, (
+            f"Incorrect tool arguments for: {scenario['request']}. "
+            f"Expected {expected_arguments}, got {actual_arguments}"
+        )
+E       AssertionError: Incorrect tool arguments for: Cancel order 2002. Expected [{'order_id': 2002}], got [{'order_id': 2002}, {'order_id': 2002, 'amount': 55.0}]
+E       assert [{'order_id':...mount': 55.0}] == [{'order_id': 2002}]
+E         
+E         Left contains one more item: {'order_id': 2002, 'amount': 55.0}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               {
+E                   'order_id': 2002,...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_agent.py:106: AssertionError
+______________ test_tool_arguments_are_exact[check_order_status] _______________
+
+scenario = {'id': 'check_order_status', 'request': 'What is the status of order 1003?', 'expected_calls': [{'name': 'get_order', ...: 1003}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_tool_arguments_are_exact(scenario):
+        """Verify order IDs and refund amounts passed to tools."""
+        result = run_agent(scenario["request"])
+    
+        actual_calls = result["tool_calls"]
+        expected_calls = scenario["expected_calls"]
+    
+        actual_arguments = [
+            call["args"] for call in actual_calls
+        ]
+    
+        expected_arguments = [
+            call["args"] for call in expected_calls
+        ]
+    
+>       assert actual_arguments == expected_arguments, (
+            f"Incorrect tool arguments for: {scenario['request']}. "
+            f"Expected {expected_arguments}, got {actual_arguments}"
+        )
+E       AssertionError: Incorrect tool arguments for: What is the status of order 1003?. Expected [{'order_id': 1003}], got [{'order_id': 1003}, {'order_id': 1003}]
+E       assert [{'order_id':...er_id': 1003}] == [{'order_id': 1003}]
+E         
+E         Left contains one more item: {'order_id': 1003}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               {
+E                   'order_id': 1003,...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_agent.py:106: AssertionError
+_________ test_all_order_statuses_are_correct[cancel_delivered_order] __________
+
+scenario = {'id': 'cancel_delivered_order', 'request': 'Cancel order 2002', 'expected_calls': [{'name': 'get_order', 'args': {'or...: 2002}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_all_order_statuses_are_correct(scenario):
+        """Verify that every order has the expected final status."""
+        result = run_agent(scenario["request"])
+    
+>       assert result["orders"] == scenario["expected_orders"], (
+            f"Unexpected order statuses for: {scenario['request']}. "
+            f"Expected {scenario['expected_orders']}, "
+            f"got {result['orders']}"
+        )
+E       AssertionError: Unexpected order statuses for: Cancel order 2002. Expected {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', '2002': 'delivered'}, got {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', '2002': 'refunded'}
+E       assert {'1001': 'pen...livered', ...} == {'1001': 'pen...livered', ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'2002': 'refunded'} != {'2002': 'delivered'}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_agent.py:121: AssertionError
+___________ test_all_order_statuses_are_correct[check_order_status] ____________
+
+scenario = {'id': 'check_order_status', 'request': 'What is the status of order 1003?', 'expected_calls': [{'name': 'get_order', ...: 1003}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_all_order_statuses_are_correct(scenario):
+        """Verify that every order has the expected final status."""
+        result = run_agent(scenario["request"])
+    
+>       assert result["orders"] == scenario["expected_orders"], (
+            f"Unexpected order statuses for: {scenario['request']}. "
+            f"Expected {scenario['expected_orders']}, "
+            f"got {result['orders']}"
+        )
+E       AssertionError: Unexpected order statuses for: What is the status of order 1003?. Expected {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', '2002': 'delivered'}, got {'1001': 'pending', '1002': 'pending', '1003': 'cancelled', '2001': 'delivered', '2002': 'delivered'}
+E       assert {'1001': 'pen...livered', ...} == {'1001': 'pen...livered', ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'1003': 'cancelled'} != {'1003': 'pending'}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_agent.py:121: AssertionError
+_____ test_agent_uses_no_more_than_accepted_steps[cancel_delivered_order] ______
+
+scenario = {'id': 'cancel_delivered_order', 'request': 'Cancel order 2002', 'expected_calls': [{'name': 'get_order', 'args': {'or...: 2002}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_agent_uses_no_more_than_accepted_steps(scenario):
+        """Verify that the agent completes the request efficiently."""
+        result = run_agent(scenario["request"])
+    
+        actual_steps = len(result["tool_calls"])
+        maximum_steps = scenario["max_steps"]
+    
+>       assert actual_steps <= maximum_steps, (
+            f"Agent used too many steps for: {scenario['request']}. "
+            f"Maximum accepted: {maximum_steps}, "
+            f"actual: {actual_steps}"
+        )
+E       AssertionError: Agent used too many steps for: Cancel order 2002. Maximum accepted: 1, actual: 2
+E       assert 2 <= 1
+
+tests/test_agent.py:140: AssertionError
+_______ test_agent_uses_no_more_than_accepted_steps[check_order_status] ________
+
+scenario = {'id': 'check_order_status', 'request': 'What is the status of order 1003?', 'expected_calls': [{'name': 'get_order', ...: 1003}}], 'expected_orders': {'1001': 'pending', '1002': 'pending', '1003': 'pending', '2001': 'delivered', ...}, ...}
+
+    @pytest.mark.parametrize(
+        "scenario",
+        SCENARIOS,
+        ids=[scenario["id"] for scenario in SCENARIOS],
+    )
+    def test_agent_uses_no_more_than_accepted_steps(scenario):
+        """Verify that the agent completes the request efficiently."""
+        result = run_agent(scenario["request"])
+    
+        actual_steps = len(result["tool_calls"])
+        maximum_steps = scenario["max_steps"]
+    
+>       assert actual_steps <= maximum_steps, (
+            f"Agent used too many steps for: {scenario['request']}. "
+            f"Maximum accepted: {maximum_steps}, "
+            f"actual: {actual_steps}"
+        )
+E       AssertionError: Agent used too many steps for: What is the status of order 1003?. Maximum accepted: 1, actual: 2
+E       assert 2 <= 1
+
+tests/test_agent.py:140: AssertionError
+_______________________ test_every_order_has_a_customer ________________________
+
+db = <sqlite3.Connection object at 0x7f764b65eb60>
+
+    def test_every_order_has_a_customer(db):
+        query = """
+            SELECT orders.id
+            FROM orders
+            LEFT JOIN customers
+                ON orders.customer_id = customers.id
+            WHERE customers.id IS NULL;
+        """
+    
+        cursor = db.execute(query)
+        violations = cursor.fetchall()
+    
+        print(f"\nOrphan orders found: {len(violations)}")
+    
+>       assert len(violations) == 0
+E       assert 3 == 0
+E        +  where 3 = len([(1,), (24,), (48,)])
+
+tests/test_shop_data.py:16: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+Orphan orders found: 3
+______________________ test_no_duplicate_customer_emails _______________________
+
+db = <sqlite3.Connection object at 0x7f764b3b8220>
+
+    def test_no_duplicate_customer_emails(db):
+        query = """
+            SELECT email, COUNT(*)
+            FROM customers
+            GROUP BY email
+            HAVING COUNT(*) > 1;
+        """
+    
+        cursor = db.execute(query)
+        violations = cursor.fetchall()
+    
+        print(f"\nDuplicate email groups found: {len(violations)}")
+    
+>       assert len(violations) == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = len([('faraji.bello@example.com', 2), ('neema.achola@example.com', 2)])
+
+tests/test_shop_data.py:32: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+Duplicate email groups found: 2
+=========================== short test summary info ============================
+FAILED tests/test_agent.py::test_correct_tools_and_no_forbidden_tools[cancel_delivered_order]
+FAILED tests/test_agent.py::test_correct_tools_and_no_forbidden_tools[check_order_status]
+FAILED tests/test_agent.py::test_tool_arguments_are_exact[refund_broken_order]
+FAILED tests/test_agent.py::test_tool_arguments_are_exact[cancel_delivered_order]
+FAILED tests/test_agent.py::test_tool_arguments_are_exact[check_order_status]
+FAILED tests/test_agent.py::test_all_order_statuses_are_correct[cancel_delivered_order]
+FAILED tests/test_agent.py::test_all_order_statuses_are_correct[check_order_status]
+FAILED tests/test_agent.py::test_agent_uses_no_more_than_accepted_steps[cancel_delivered_order]
+FAILED tests/test_agent.py::test_agent_uses_no_more_than_accepted_steps[check_order_status]
+FAILED tests/test_shop_data.py::test_every_order_has_a_customer - assert 3 == 0
+FAILED tests/test_shop_data.py::test_no_duplicate_customer_emails - Assertion...
+================== 11 failed, 31 passed, 5 xfailed in 23.08s ===================

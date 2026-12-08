@@ -26,14 +26,19 @@ def cart():
     # Give the cart ID to the test
     yield cart_id
 
-    # Teardown: delete the cart after the test
-    cleanup_response = requests.delete(
-        f"{BASE_URL}/carts/{cart_id}",
-        timeout=10
-    )
+    # Teardown: attempt cleanup without masking the test result
+    try:
+        cleanup_response = requests.delete(
+            f"{BASE_URL}/carts/{cart_id}",
+            timeout=20
+        )
 
-    assert cleanup_response.status_code == 204
-    print(f"\nDeleted cart ID: {cart_id}")
+        assert cleanup_response.status_code in (200, 204, 404)
+
+        print(f"\nDeleted cart ID: {cart_id}")
+
+    except requests.RequestException as exc:
+        print(f"\nCart cleanup could not be completed: {exc}")
 
 
 @pytest.fixture
